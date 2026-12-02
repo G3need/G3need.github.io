@@ -609,7 +609,7 @@ if(!s){for(const f of document.querySelectorAll('iframe')){try{const doc=f.conte
 if(!s){const entries=performance.getEntriesByType('resource');for(const e of entries){if(e.name.includes('.m3u8')||e.name.includes('.mp4')){s=e.name;break;}}}
 if(!s){const scripts=document.querySelectorAll('script');for(const sc of scripts){const m=(sc.textContent||sc.innerText||'').match(/https?:\/\/[^\s&quot;']+\.m3u8[^\s&quot;']*/);if(m){s=m[0];break;}}}
 if(!s){alert('Play the movie for 2 seconds first, then click this again!');return;}
-const rm=(window.MOONCORN_ROOM||('mc-'+Math.random().toString(36).slice(2,8)));
+const rm='moon-crown';
 const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp;room='+rm+'&amp;creator=true';
 (function(){var a=document.createElement('a');a.href=t;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},1000);})();
 }catch(e){alert('Error: '+e.message);}})();">⭐ 🍿 Send LookMovie to MoonCorn</a>
@@ -3539,7 +3539,9 @@ const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp
   async function subsAuto() {
     const cfg = mcRelayCfg();
     if (!cfg) { subsStatus('no relay configured'); return; }
-    const q = ($('subsQuery') && $('subsQuery').value || document.title || '').trim();
+    let q = ($('subsQuery') && $('subsQuery').value || '').trim();
+    if (!q && activeMedia && activeMedia.title && activeMedia.title !== 'Movie Stream') q = activeMedia.title;
+    if (!q) q = document.title || '';
     const lang = ($('subsLang') && $('subsLang').value) || 'en';
     subsStatus('searching…');
     try {
