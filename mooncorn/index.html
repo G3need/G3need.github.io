@@ -919,13 +919,34 @@ const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp
     return (c && c.base && c.key) ? c : null;
   }
   function mcRelayWrap(u, cfg) {
-    if (!u || typeof u !== 'string') return u;
-    if (!/^https?:\/\//i.test(u)) return u;
-    const c = cfg || mcRelayCfg();
-    if (!c) return u;
-    if (u.indexOf(c.base + '/r/' + c.key + '/') === 0) return u;
-    return c.base + '/r/' + c.key + '/hls?u=' + encodeURIComponent(u);
-  }
+      if (!u || typeof u !== 'string') return u;
+      if (!/^https?:\/\//i.test(u)) return u;
+      const c = cfg || mcRelayCfg();
+      if (!c) return u;
+      if (u.indexOf(c.base + '/r/' + c.key + '/') === 0) return u;
+      return c.base + '/r/' + c.key + '/hls?u=' + encodeURIComponent(u);
+    }
+    // Pull every segment of the episode into the relay's disk cache in parallel so
+    // mid-play is served locally instead of re-hitting the origin (kills stutter).
+    function mcPrefetch(u, cfg) {
+      try {
+        if (!u || typeof u !== 'string' || !/^https?:\/\//i.test(u)) return;
+        const c = cfg || mcRelayCfg();
+        if (!c) return;
+        const raw = u.replace(/\/seg-[^\/?#]+\.ts([?#].*)?$/, '/index.m3u8$1')
+                      .replace(/\/[^\/?#]+\.ts([?#].*)?$/, '/index.m3u8$1');
+        const url = c.base + '/r/' + c.key + '/prefetch?u=' + encodeURIComponent(raw);
+        if (typeof showToast === 'function') showToast('Prefetching episode to cache...');
+        fetch(url).then(function(r) { return r.json(); }).then(function(j) {
+          if (typeof showToast === 'function') {
+            showToast('Prefetch done: ' + ((j && j.prefetched) || 0) + ' segments cached' +
+                      ((j && j.tried && j.tried.length) ? ' (' + j.tried.length + ' failed)' : ''));
+          }
+        }).catch(function() {
+          if (typeof showToast === 'function') showToast('Prefetch skipped — relay not reachable');
+        });
+      } catch (e) {}
+    }
 
 
   // --- Live World Clocks (Ismailia and New York; Ismailia uses Africa/Cairo zone) ---
@@ -2497,8 +2518,9 @@ const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp
     videoPlayer.style.display = 'block';
 
     const directUrl = streamUrl;
-    let relayFallbackTried = false;
-    const relayed = mcRelayWrap(streamUrl);
+        mcPrefetch(streamUrl);
+        let relayFallbackTried = false;
+        const relayed = mcRelayWrap(streamUrl);
     if (relayed !== streamUrl) {
       showToast('Relay engaged for cross-border playback');
       streamUrl = relayed;
