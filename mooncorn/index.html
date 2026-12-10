@@ -664,8 +664,24 @@ const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp
       <button class="btn btn-primary" id="spLoadBtn">Load on Both</button>
     </div>
     <div class="tip-box">
-      Official Spotify embed, loaded in sync for the room. <strong>Premium + logged-in = full playback</strong>; without it you get 30s previews. Sync play/pause/seek shared like other sources — each browser presses play inside its own embed.
-    </div>
+          Official Spotify embed, loaded in sync for the room. <strong>Premium + logged-in = full playback</strong>; without it you get 30s previews. Sync play/pause/seek shared like other sources — each browser presses play inside its own embed.
+        </div>
+        <div class="tip-box" style="border-color: rgba(0,229,255,0.25);">
+          <div><strong>Spotify → YouTube resolver</strong> — Connect with Spotify, paste a track or playlist link, queue the best YouTube match. This does not play Spotify.</div>
+          <div class="url-bar" style="margin-top:0.4rem;">
+            <input id="spClientId" class="url-input" placeholder="Spotify Client ID" autocomplete="off">
+            <button class="btn btn-ghost" id="spConnect">Connect Spotify</button>
+          </div>
+          <div id="spAuthStatus" style="font-size:0.78rem; opacity:0.8;">Not connected</div>
+          <div id="spRedirectInfo" style="font-size:0.72rem; opacity:0.65; margin-top:0.25rem;"></div>
+          <div class="url-bar" style="margin-top:0.4rem;">
+            <input id="spYoutubeKey" class="url-input" placeholder="YouTube Data API key" autocomplete="off">
+            <button class="btn btn-primary" id="spResolveBtn">Resolve to YouTube</button>
+          </div>
+          <input id="spTrackUrl" class="url-input" placeholder="Spotify track or playlist link" style="margin-top:0.4rem;">
+          <div id="spResult" style="font-size:0.82rem; line-height:1.35; margin-top:0.4rem;">Paste a Spotify track link to see the best YouTube match.</div>
+          <div style="font-size:0.72rem; opacity:0.7; margin-top:0.35rem;">Each YouTube search costs 100 quota units. Use one track at a time; playlists are first-track only for now.</div>
+        </div>
   </div>
 
   <!-- 6. DJ Set Panel (dual deck + crossfader + Auto-DJ) -->
@@ -1076,15 +1092,295 @@ const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp
   }
 
   function playSpotifyMedia(uri, doBroadcast = true) {
-    setSourceTab('media'); // Spotify plays inside the unified Media panel
-    const sp = $('spPlayerHost');
-    if (sp) sp.style.display = 'block';
-    if (spController) { try { spController.loadUri(uri); } catch (e) {} }
-    else pendingSpUri = uri;
-    activeMedia = { type: 'spotify', uri: uri, url: `https://open.spotify.com/${uri.split(':')[1]}/${uri.split(':')[2]}`, title: 'Spotify' };
-    if ($('spUrlInput')) $('spUrlInput').value = activeMedia.url;
-    if (doBroadcast) broadcast({ type: 'LOAD_MEDIA', media: activeMedia, currentTime: 0, isPlaying: false }, true);
-  }
+      setSourceTab('media'); // Spotify plays inside the unified Media panel
+      const sp = $('spPlayerHost');
+      if (sp) sp.style.display = 'block';
+      if (spController) { try { spController.loadUri(uri); } catch (e) {} }
+      else pendingSpUri = uri;
+      activeMedia = { type: 'spotify', uri: uri, url: `https://open.spotify.com/${uri.split(':')[1]}/${uri.split(':')[2]}`, title: 'Spotify' };
+      if ($('spUrlInput')) $('spUrlInput').value = activeMedia.url;
+      if (doBroadcast) broadcast({ type: 'LOAD_MEDIA', media: activeMedia, currentTime: 0, isPlaying: false }, true);
+    }
+
+    // --- Spotify to YouTube resolver (track-first, manual confirm) ---
+    const SPOTIFY_AUTH_ENDPOINT = 'https://accounts.spotify.com/authorize';
+    const SPOTIFY_TOKEN_ENDPOINT = 'https://accounts.spotify.com/api/token';
+    const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
+
+    function spRandomString(length) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+      const bytes = new Uint8Array(length);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, b => chars[b % chars.length]).join('');
+    }
+
+    function spBase64Url(buffer) {
+      return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function spCodeChallenge(verifier) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+      return spBase64Url(digest);
+    }
+
+    function spClientId() {
+      return ($('spClientId')?.value || localStorage.getItem('mooncorn_sp_client_id') || '').trim();
+    }
+
+    function spRedirectUri() {
+      return location.origin + location.pathname;
+    }
+
+    function spSetStatus(msg) {
+      const el = $('spAuthStatus');
+      if (el) el.textContent = msg;
+    }
+
+    function spStoreTokens(token) {
+      sessionStorage.setItem('mooncorn_sp_access_token', token.access_token || '');
+      if (token.refresh_token) sessionStorage.setItem('mooncorn_sp_refresh_token', token.refresh_token);
+      sessionStorage.setItem('mooncorn_sp_expires_at', String(Date.now() + (token.expires_in || 3600) * 1000));
+    }
+
+    function spAccessToken() {
+      const expiry = Number(sessionStorage.getItem('mooncorn_sp_expires_at') || 0);
+      if (Date.now() < expiry - 60000) return sessionStorage.getItem('mooncorn_sp_access_token');
+      return null;
+    }
+
+    async function spRefreshToken() {
+      const refresh = sessionStorage.getItem('mooncorn_sp_refresh_token');
+      if (!refresh) return null;
+      const body = new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: refresh,
+        client_id: spClientId()
+      });
+      const res = await fetch(SPOTIFY_TOKEN_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return null;
+      spStoreTokens(data);
+      return data.access_token;
+    }
+
+    async function spApi(path, params = {}) {
+      let token = spAccessToken() || await spRefreshToken();
+      if (!token) return null;
+      const qs = new URLSearchParams(params);
+      const send = async (bearer) => fetch(`${SPOTIFY_API_BASE}${path}?${qs}`, { headers: { Authorization: `Bearer ${bearer}` } });
+      let res = await send(token);
+      if (res.status === 401) {
+        token = await spRefreshToken();
+        if (!token) return null;
+        res = await send(token);
+      }
+      return res;
+    }
+
+    async function spConnect() {
+      const clientId = spClientId();
+      if (!clientId) { showToast('Paste your Spotify Client ID first'); return; }
+      localStorage.setItem('mooncorn_sp_client_id', clientId);
+      const verifier = spRandomString(64);
+      const state = spRandomString(16);
+      sessionStorage.setItem('mooncorn_sp_verifier', verifier);
+      sessionStorage.setItem('mooncorn_sp_state', state);
+      const challenge = await spCodeChallenge(verifier);
+      const url = new URL(SPOTIFY_AUTH_ENDPOINT);
+      url.searchParams.set('client_id', clientId);
+      url.searchParams.set('response_type', 'code');
+      url.searchParams.set('redirect_uri', spRedirectUri());
+      url.searchParams.set('scope', 'playlist-read-private playlist-read-collaborative');
+      url.searchParams.set('code_challenge_method', 'S256');
+      url.searchParams.set('code_challenge', challenge);
+      url.searchParams.set('state', state);
+      location.href = url.toString();
+    }
+
+    function spHandleRedirect() {
+      const params = new URLSearchParams(location.search);
+      const code = params.get('code');
+      const state = params.get('state');
+      const error = params.get('error');
+      if (!code && !error) return false;
+      if (error) { spSetStatus('Spotify sign-in failed: ' + error); return true; }
+      if (state !== sessionStorage.getItem('mooncorn_sp_state')) { spSetStatus('Spotify sign-in state mismatch'); return true; }
+      const verifier = sessionStorage.getItem('mooncorn_sp_verifier');
+      if (!verifier) { spSetStatus('Spotify sign-in expired. Try again.'); return true; }
+      const body = new URLSearchParams({
+        client_id: spClientId(),
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: spRedirectUri(),
+        code_verifier: verifier
+      });
+      fetch(SPOTIFY_TOKEN_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
+      })
+        .then(r => r.json().catch(() => ({})))
+        .then(data => {
+          if (!data.access_token) { spSetStatus('Spotify sign-in failed: ' + (data.error_description || data.error || 'unknown error')); return; }
+          spStoreTokens(data);
+          sessionStorage.removeItem('mooncorn_sp_verifier');
+          sessionStorage.removeItem('mooncorn_sp_state');
+          history.replaceState(null, '', location.pathname);
+          spSetStatus('Connected to Spotify');
+        })
+        .catch(() => spSetStatus('Spotify sign-in failed: network error'));
+      return true;
+    }
+
+    function spParseLink(raw) {
+      const s = (raw || '').trim();
+      let m = s.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
+      if (m) return { type: m[1], id: m[2] };
+      m = s.match(/^spotify:(track|album|playlist):([A-Za-z0-9]+)$/);
+      if (m) return { type: m[1], id: m[2] };
+      return null;
+    }
+
+    async function spSpotifyTrack(id) {
+      const res = await spApi(`/tracks/${id}`);
+      if (!res || !res.ok) return null;
+      const t = await res.json();
+      return {
+        title: t.name || 'Untitled',
+        artists: (t.artists || []).map(a => a.name).filter(Boolean).join(', '),
+        durationMs: t.duration_ms || 0
+      };
+    }
+
+    async function spSpotifyPlaylistFirst(id) {
+      const res = await spApi(`/playlists/${id}/items`, { limit: '1' });
+      if (!res || !res.ok) return null;
+      const data = await res.json();
+      const item = (data.items || [])[0];
+      const track = item?.track || item;
+      if (!track?.id) return null;
+      return {
+        title: track.name || 'Untitled',
+        artists: (track.artists || []).map(a => a.name).filter(Boolean).join(', '),
+        durationMs: track.duration_ms || 0
+      };
+    }
+
+    function spYoutubeKey() {
+      return ($('spYoutubeKey')?.value || '').trim();
+    }
+
+    function spParseDuration(iso) {
+      const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || '');
+      if (!m) return 0;
+      return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
+    }
+
+    function spNorm(s) {
+      return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function spTokens(s) {
+      return new Set(spNorm(s).split(' ').filter(Boolean));
+    }
+
+    function spJaccard(a, b) {
+      const A = spTokens(a), B = spTokens(b);
+      if (!A.size || !B.size) return 0;
+      let inter = 0;
+      A.forEach(t => { if (B.has(t)) inter++; });
+      return inter / (A.size + B.size - inter);
+    }
+
+    function spScore(video, track) {
+      const title = video.snippet?.title || '';
+      const channel = video.snippet?.channelTitle || '';
+      const dur = spParseDuration(video.contentDetails?.duration || '');
+      const target = (track.durationMs || 0) / 1000;
+      let score = spJaccard(title, track.title) * 60 + Math.min(spJaccard(track.artists, title) + spJaccard(track.artists, channel), 1) * 30;
+      if (/\btopic\b/i.test(channel)) score += 10;
+      if (/official audio/i.test(title)) score += 10;
+      if (/official video/i.test(title)) score += 5;
+      if (/lyrics|karaoke|instrumental|cover|remix|sped up|nightcore|8d/i.test(title)) score -= 25;
+      if (target > 0 && dur > 0) {
+        const diff = Math.abs(dur - target);
+        if (diff <= 5) score += 15;
+        else if (diff <= 15) score += 5;
+        else score -= 20;
+      }
+      return Math.max(0, Math.min(100, Math.round(score)));
+    }
+
+    async function spYouTubeCandidates(track) {
+      const key = spYoutubeKey();
+      if (!key) return { error: 'Paste your YouTube Data API key first.' };
+      const q = `"${track.title}" ${track.artists} official audio`.replace(/\s+/g, ' ').trim();
+      const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=5&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`;
+      const searchRes = await fetch(searchUrl);
+      const searchData = await searchRes.json().catch(() => ({}));
+      if (!searchRes.ok) return { error: searchData?.error?.message || 'YouTube search failed.' };
+      const ids = (searchData.items || []).map(i => i.id?.videoId).filter(Boolean);
+      if (!ids.length) return { error: 'No YouTube matches.' };
+      const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${ids.join(',')}&key=${encodeURIComponent(key)}`;
+      const videosRes = await fetch(videosUrl);
+      const videosData = await videosRes.json().catch(() => ({}));
+      if (!videosRes.ok) return { error: videosData?.error?.message || 'YouTube video lookup failed.' };
+      const videos = (videosData.items || []).map(v => ({ ...v, score: spScore(v, track) }));
+      videos.sort((a, b) => b.score - a.score);
+      return { videos };
+    }
+
+    function spRenderResult(track, videos) {
+      const el = $('spResult');
+      if (!el) return;
+      if (!videos?.length) { el.textContent = 'No YouTube matches.'; return; }
+      const rows = videos.slice(0, 3).map((v, i) => {
+        const dur = Math.round(spParseDuration(v.contentDetails?.duration || ''));
+        return `<div style="border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:0.5rem; margin-top:0.4rem;">
+          <div><strong>${i + 1}. ${escapeHtml(v.snippet?.title || 'Untitled')}</strong></div>
+          <div style="opacity:0.75; font-size:0.76rem;">${escapeHtml(v.snippet?.channelTitle || '')} · ${dur}s · score ${v.score}</div>
+          <button class="btn btn-ghost" data-sp-id="${escapeHtml(v.id)}" data-sp-title="${escapeHtml(v.snippet?.title || '')}" style="margin-top:0.35rem;">Add to DJ queue</button>
+        </div>`;
+      }).join('');
+      el.innerHTML = `<div><strong>Spotify:</strong> ${escapeHtml(track.title)} — ${escapeHtml(track.artists)}</div>${rows}`;
+    }
+
+    async function spResolve() {
+      const raw = ($('spTrackUrl')?.value || '').trim();
+      if (!raw) { showToast('Paste a Spotify track or playlist link'); return; }
+      const parsed = spParseLink(raw);
+      if (!parsed) { showToast('That does not look like a Spotify track, album, or playlist link'); return; }
+      const resultEl = $('spResult');
+      if (resultEl) resultEl.textContent = 'Resolving...';
+      let track = null;
+      if (parsed.type === 'track') track = await spSpotifyTrack(parsed.id);
+      else if (parsed.type === 'playlist') track = await spSpotifyPlaylistFirst(parsed.id);
+      if (parsed.type === 'album') { if (resultEl) resultEl.textContent = 'Albums are not resolved one-track-at-a-time yet. Use a track link.'; return; }
+      if (!track) { if (resultEl) resultEl.textContent = 'Could not read that Spotify item. Check the link and your Spotify sign-in.'; return; }
+      const result = await spYouTubeCandidates(track);
+      if (result.error) { if (resultEl) resultEl.textContent = result.error; return; }
+      spRenderResult(track, result.videos);
+    }
+
+    $('spConnect')?.addEventListener('click', spConnect);
+    $('spResolveBtn')?.addEventListener('click', spResolve);
+    $('spResult')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sp-id]');
+      if (!btn) return;
+      if (!window.dj) return;
+      if (dj.queue.some(q => q.id === btn.dataset.spId)) { showToast('Already in the DJ queue'); return; }
+      dj.queue.push({ id: btn.dataset.spId, title: btn.dataset.spTitle || btn.dataset.spId, bpm: null });
+      renderDjQueue();
+      djBroadcastQueue();
+      showToast('Added to DJ queue');
+    });
+    if ($('spRedirectInfo')) $('spRedirectInfo').textContent = 'Redirect URI: ' + spRedirectUri();
+        spHandleRedirect();
 
   // ================= SMART MEDIA ROUTER =================
   // One input, every source. detectMediaKind() classifies a link, loadMedia()
