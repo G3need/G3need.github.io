@@ -128,7 +128,14 @@
 
   /* DJ Set panel */
   .dj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-  @media (max-width: 720px) { .dj-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+        .dj-grid { grid-template-columns: 1fr; }
+        .dj-mixer { flex-wrap: wrap; }
+        #djCrossfader { min-width: 120px; }
+        .dj-mixer .btn, .dj-nav .btn, .dj-queue-head .btn { min-height: 44px; padding-left: 0.75rem; padding-right: 0.75rem; }
+        .dj-queue-head { align-items: flex-start; flex-wrap: wrap; gap: 0.4rem; }
+        .dj-queue-head > div { flex-wrap: wrap; justify-content: flex-end; }
+      }
   .dj-deck { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 0.6rem; display:flex; flex-direction:column; gap:0.45rem; }
   .dj-deck-title { font-size: 0.8rem; font-weight: 700; color: var(--accent); display:flex; align-items:center; gap:0.4rem; }
   .dj-deck-track { font-weight: 500; color: var(--text-muted); font-size: 0.74rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width: 220px; }
