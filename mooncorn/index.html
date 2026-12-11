@@ -1272,8 +1272,20 @@ const t='https://g3need.github.io/mooncorn/?stream='+encodeURIComponent(s)+'&amp
     }
 
     function spYoutubeKey() {
-      return ($('spYoutubeKey')?.value || '').trim();
+      const el = $('spYoutubeKey');
+      const stored = (localStorage.getItem('mooncorn_sp_yt_key') || '').trim();
+      const v = (el?.value || stored || '').trim();
+      if (el && stored && !el.value) el.value = stored;
+      return v;
     }
+    (function spYoutubeKeyPersist() {
+      const el = $('spYoutubeKey');
+      if (!el) return;
+      const save = () => { const v = (el.value || '').trim(); if (v) localStorage.setItem('mooncorn_sp_yt_key', v); };
+      el.addEventListener('change', save);
+      el.addEventListener('blur', save);
+      el.addEventListener('input', () => { if ((el.value || '').trim().length > 12) localStorage.setItem('mooncorn_sp_yt_key', el.value.trim()); });
+    })();
 
     function spParseDuration(iso) {
       const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || '');
