@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automation Audit for Small Firms — Ahmed Geneed</title>
+<meta name="description" content="A fixed-price written audit of the manual work in a small firm, with the two or three places to fix first. No sales call.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://g3need.github.io/offers/audit.html">
+<style>
+  :root { --bg:#090a0f; --fg:#e8e6df; --dim:#9a978f; --accent:#7fd1c1; --line:#22242e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 22px 90px; }
+  a { color: var(--accent); }
+  h1 { font-size: 30px; line-height:1.25; margin:0 0 12px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; }
+  p { margin: 0 0 16px; color: #d6d3ca; }
+  .dim { color: var(--dim); }
+  .rule { height:1px; background:var(--line); margin: 32px 0; }
+  .price { border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin: 20px 0; }
+  .price strong { font-size: 22px; }
+  label { display:block; font-size: 14px; color: var(--dim); margin: 16px 0 6px; }
+  input, textarea { width:100%; padding:11px 12px; background:#12141c; color:var(--fg); border:1px solid var(--line); border-radius:8px; font:15px/1.4 inherit; }
+  textarea { min-height: 110px; }
+  button { margin-top: 20px; padding: 12px 22px; background: var(--accent); color:#08110f; border:0; border-radius:8px; font-size:16px; font-weight:600; cursor:pointer; }
+  .note { font-size: 13px; color: var(--dim); margin-top: 14px; }
+  ul { padding-left: 20px; color:#d6d3ca; }
+  li { margin-bottom: 8px; }
+  .back { font-size: 14px; }
+  @media (max-width: 520px) { h1 { font-size: 24px; } main { padding-top: 36px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="https://g3need.github.io/">&larr; Ahmed Geneed</a></p>
+
+  <h1>Automation audit for small firms</h1>
+  <p class="dim">Fixed price. Written report. No call required.</p>
+
+  <p>Most small firms lose time to work that is done twice: a customer request typed into a form and again into a spreadsheet, a ticket that is filed late because nobody wrote down what the fix was, a follow-up that slips because it lives in someone's head. I look at how your work actually flows, and I tell you where the repeat is and what to do about it first.</p>
+
+  <div class="rule"></div>
+
+  <h2>What you get</h2>
+  <ul>
+    <li>A written report: the manual steps you repeat, ranked by time lost, with a fix for each.</li>
+    <li>Two or three things to do first, in the order I would do them.</li>
+    <li>A short list of what not to automate, because some steps should stay human.</li>
+    <li>One worked example on your own data, so you can see the output before you pay for a build.</li>
+  </ul>
+
+  <div class="price">
+    <p><strong>Audit: $350 fixed.</strong> 7 days. 50% to start, 50% on delivery.</p>
+    <p class="dim" style="margin:0">If you want it built rather than audited: a scoped fixed-price build from $1,200, quoted only after the audit.</p>
+  </div>
+
+  <h2>Who it is for</h2>
+  <p>Accounting, bookkeeping, medical and dental practices, small agencies, and any team that still keys the same detail into two systems. If you run the place yourself, you are the right person to send this.</p>
+
+  <div class="rule"></div>
+
+  <h2>Send it to me</h2>
+  <p>This opens your email app with everything filled in. Press send once.</p>
+
+  <form id="f" onsubmit="return sendMail();">
+    <label for="name">Your name</label>
+    <input id="name" required placeholder="Your name">
+
+    <label for="company">Company</label>
+    <input id="company" required placeholder="Company name">
+
+    <label for="email">Email</label>
+    <input id="email" type="email" required placeholder="you@company.com">
+
+    <label for="size">Team size</label>
+    <input id="size" placeholder="How many people touch this work">
+
+    <label for="problem">What slows you down?</label>
+    <textarea id="problem" required placeholder="Be concrete. What do you do by hand, twice, every week?"></textarea>
+
+    <button type="submit">Send the audit request</button>
+    <p class="note">I reply within 24 hours with a price and a scope. If it is not a fit, I will say so and you will not hear from me again.</p>
+  </form>
+
+  <div class="rule"></div>
+
+  <p class="dim" style="font-size:14px">Ahmed Geneed, Ismailia, Egypt. Works remotely, pays in USD. If you would rather not receive anything from this address, reply "stop" and it stays out of your inbox.</p>
+</main>
+
+<script>
+function sendMail() {
+  var n = document.getElementById('name').value;
+  var c = document.getElementById('company').value;
+  var e = document.getElementById('email').value;
+  var s = document.getElementById('size').value;
+  var p = document.getElementById('problem').value;
+  var body = 'Name: ' + n + '\nCompany: ' + c + '\nEmail: ' + e + '\nTeam size: ' + s + '\n\nWhat slows me down:\n' + p;
+  location.href = 'mailto:ahmedgeneed@gmail.com?subject=Audit%20request%20--%20' + encodeURIComponent(c) + '&body=' + encodeURIComponent(body);
+  return false;
+}
+</script>
+</body>
+</html>
