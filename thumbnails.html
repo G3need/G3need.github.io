@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnails that get clicked</title>
+<style>
+  :root { --bg:#0d1117; --fg:#e6edf3; --dim:#9da7b3; --acc:#ff8a3d; --card:#161c24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.6 system-ui, "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:56px 22px 80px; }
+  .tag { color:var(--acc); font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { font-size:34px; line-height:1.15; margin:12px 0 16px; }
+  h2 { font-size:20px; margin:36px 0 10px; }
+  p { color:var(--dim); margin:0 0 14px; }
+  .big { color:var(--fg); font-size:19px; }
+  ul { color:var(--dim); padding-left:20px; }
+  li { margin:6px 0; }
+  .card { background:var(--card); border:1px solid #232b36; border-radius:12px; padding:20px; margin:14px 0; }
+  .price { font-size:28px; color:var(--fg); }
+  .price span { font-size:15px; color:var(--dim); }
+  a.btn { display:inline-block; margin-top:10px; padding:12px 20px; background:var(--acc);
+          color:#111; font-weight:700; text-decoration:none; border-radius:8px; }
+  .small { font-size:14px; }
+  hr { border:0; border-top:1px solid #232b36; margin:34px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Freelance thumbnail design</div>
+  <h1>A thumbnail your audience actually stops for.</h1>
+
+  <p class="big">I redesign thumbnails for YouTube channels and podcast clips. You send me the video and the current thumbnail. I send back two redesigned options in 24 hours, with a note on what changed and why.</p>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:26px 0 8px">
+    <figure>
+      <img src="assets/templates/before.png" alt="Typical cluttered thumbnail with small text and a rainbow background" style="width:100%; border-radius:10px; display:block">
+      <figcaption class="small" style="margin:10px 0 0; color:#ff6b6b">Before: four messages in one image, none of them readable at phone size</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/templates/template-3.png" alt="Redesigned thumbnail: Post more is not a plan" style="width:100%; border-radius:10px; display:block">
+      <figcaption class="small" style="margin:10px 0 0; color:#5adc8c">After: one hook, one idea, readable when small</figcaption>
+    </figure>
+  </div>
+
+  <p style="margin:28px 0 8px"><img src="assets/sample-thumb-3.png" alt="Example redesign: a dark thumbnail reading Your channel is stuck, with 3 fixes in order" style="width:100%; max-width:640px; border-radius:10px; display:block"></p>
+    <p class="small" style="margin:0 0 6px">Example of the format, not a client's video.</p>
+    <p style="margin:18px 0 8px"><img src="assets/sample-thumb-4.png" alt="Second example: a dark thumbnail reading Ads are not making money" style="width:100%; max-width:640px; border-radius:10px; display:block"></p>
+    <p class="small" style="margin:0 0 20px">Same system, different niche.</p>
+
+  <h2>What I do</h2>
+  <ul>
+    <li>Redesign of an existing thumbnail, or a new one for an upcoming upload</li>
+    <li>Readable at phone size, which is where most views happen</li>
+    <li>Text kept short and placed where the face and the subject are not covered</li>
+    <li>Two options per request, so you can pick or combine</li>
+  </ul>
+
+  <h2>Pricing</h2>
+  <div class="card">
+    <div class="price">$25 <span>per thumbnail</span></div>
+    <p>One redesign, two options, 24 hours.</p>
+  </div>
+  <div class="card">
+    <div class="price">$75 <span>for five</span></div>
+    <p>Five thumbnails, 3 days, one round of changes.</p>
+  </div>
+  <div class="card">
+    <div class="price">$150 <span>per month</span></div>
+    <p>Eight thumbnails a month, ongoing, priority turnaround.</p>
+  </div>
+
+  <h2>How it starts</h2>
+  <p>Send me the link and the current thumbnail. I will send one free sample redesign first. If it is not useful, you pay nothing and we stop there. If it is, you choose a tier and I do the rest.</p>
+  <p>No subscription, no contract, no account needed.</p>
+  <hr>
+  <p class="small">To start, email ahmedgeneed@gmail.com with the word "thumbnail" and the video link.</p>
+</div>
+</body>
+</html>
