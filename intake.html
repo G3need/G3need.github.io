@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request the $50 48-hour diagnostic — Ahmed Geneed</title>
+  <meta name="description" content="Send one broken workflow. Get a written fix-or-skip diagnostic in 48 hours for $50, credited toward the $350 audit.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://g3need.github.io/intake.html">
+  <style>
+    :root { color-scheme: dark; --bg:#090a0f; --text:#e2e8f0; --muted:#94a3b8; --line:rgba(148,163,184,.18); }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text);
+      font: 16px/1.65 Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 56px 22px 96px; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.1rem); margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 28px; }
+    label { display: block; font-size: 15px; font-weight: 600; margin: 18px 0 6px; }
+    label span { color: #7dd3fc; }
+    input, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: #12161d; color: var(--text); font: inherit;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    button {
+      margin-top: 22px; width: 100%; padding: 15px 22px; border: 0; border-radius: 11px;
+      background: #1f6feb; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .note { font-size: 14px; color: var(--muted); margin-top: 18px; }
+    .fine { font-size: 14px; color: #7d8b9e; margin-top: 14px; }
+    .err { color: #fca5a5; font-size: 14px; margin-top: 10px; display: none; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>One broken workflow. One page. A yes or no in 48 hours.</h1>
+  <p class="sub">$50, credited in full toward the $350 audit if you proceed within 30 days. Send the task that repeats, not the whole business.</p>
+
+  <form id="f" novalidate>
+    <div class="row">
+      <div>
+        <label for="email">Work email <span>*</span></label>
+        <input id="email" type="email" required placeholder="you@company.com">
+      </div>
+      <div>
+        <label for="company">Company <span>*</span></label>
+        <input id="company" type="text" required placeholder="Company name">
+      </div>
+    </div>
+
+    <label for="pain">Which single recurring manual workflow costs your team the most time or errors each week? <span>*</span></label>
+    <textarea id="pain" required placeholder="What happens, who does it, how often, and what goes wrong."></textarea>
+
+    <label for="tools">Which tools, files or systems does it touch? <span>*</span></label>
+    <input id="tools" type="text" required placeholder="e.g. Gmail, Sheets, a POS, WhatsApp Business">
+
+    <div class="row">
+      <div>
+        <label for="hours">Hours per week or runs per month <span>*</span></label>
+        <input id="hours" type="text" required placeholder="e.g. 6 hours a week">
+      </div>
+      <div>
+        <label for="sample">Sample link (optional, no credentials)</label>
+        <input id="sample" type="url" placeholder="https://">
+      </div>
+    </div>
+
+    <button type="submit">Request the $50 48-hour diagnostic</button>
+    <p class="err" id="err">Please fill in the fields marked with an asterisk.</p>
+  </form>
+
+  <p class="note">Your reply opens in your email app, pre-filled. Nothing is stored unless you send it. If your mail app does not open, email ahmedgeneed@gmail.com with the same answers.</p>
+  <p class="fine">The 48-hour clock starts when the $50 invoice clears, not when you fill this in.</p>
+
+  <script>
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var g = function (id) { return document.getElementById(id).value.trim(); };
+      var req = ['email', 'company', 'pain', 'tools', 'hours'];
+      var ok = req.every(function (id) { return g(id) !== ''; });
+      if (!ok) { document.getElementById('err').style.display = 'block'; return; }
+      document.getElementById('err').style.display = 'none';
+      var subject = 'Diagnostic request - ' + g('company');
+      var body = 'Email: ' + g('email') + '\nCompany: ' + g('company') +
+        '\n\nWorkflow: ' + g('pain') + '\n\nTools: ' + g('tools') +
+        '\n\nVolume: ' + g('hours') + '\n\nSample: ' + (g('sample') || 'none');
+      window.location.href = 'mailto:ahmedgeneed@gmail.com?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+    });
+  </script>
+</main>
+</body>
+</html>
