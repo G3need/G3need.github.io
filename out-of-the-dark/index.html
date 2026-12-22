@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENEED - Out of the Dark</title>
+<meta name="description" content="Out of the Dark by GENEED (Ahmed Geneed). 144 BPM, F minor, 158.5 seconds. Masters -11.2 LUFS integrated, -1.2 dBTP.">
+<meta name="theme-color" content="#090a0f">
+<meta property="og:type" content="music.album">
+<meta property="og:title" content="GENEED - Out of the Dark">
+<meta property="og:description" content="144 BPM, F minor. -11.2 LUFS integrated, -1.2 dBTP. Release 2027-02-13.">
+<meta property="og:image" content="https://g3need.github.io/out-of-the-dark/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GENEED - Out of the Dark">
+<meta name="twitter:image" content="https://g3need.github.io/out-of-the-dark/cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#090a0f; --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#ff3b5c; --accent-2:#a78bfa; --line:rgba(148,163,184,.18);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,59,92,.12), transparent 42%),
+      radial-gradient(circle at 88% 80%, rgba(167,139,250,.10), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(148,163,184,.035) 0 1px, transparent 1px 4px);
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 22px 80px}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 28px}
+  .brand{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
+  .brand span{color:var(--accent)}
+  .back{color:var(--muted);text-decoration:none;font-size:14px}
+  .back:hover{color:var(--text)}
+  .hero{display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:center;margin:8px 0 48px}
+  .cover{width:100%;aspect-ratio:1;border-radius:18px;display:block;border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .kicker{font-family:'Space Grotesk',Inter,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(34px,5vw,58px);line-height:1.02;margin:0 0 14px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:17px;line-height:1.55;margin:0 0 26px;max-width:52ch}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:8px 14px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(148,163,184,.06);color:var(--text);margin:0 0 22px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .pill.live .dot{background:#22c55e;box-shadow:0 0 12px #22c55e}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+  .meta li{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+  .meta b{color:var(--text);font-weight:600}
+  .player{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(148,163,184,.05)}
+  .player.hidden{display:none}
+  audio{width:100%;display:block;margin-bottom:12px}
+  .note{font-size:13px;color:var(--muted);line-height:1.6}
+  .note a{color:var(--accent-2);text-decoration:none}
+  .note a:hover{text-decoration:underline}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 40px}
+  .card{border:1px solid var(--line);border-radius:16px;padding:20px;background:rgba(148,163,184,.04)}
+  .card h3{font-family:'Space Grotesk',Inter,sans-serif;font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+  .card p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+  .card p b{color:var(--text)}
+  footer{border-top:1px solid var(--line);margin-top:8px;padding-top:22px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media(max-width:820px){ .hero{grid-template-columns:1fr;gap:26px} .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">GENEED <span>/</span> OUT OF THE DARK</div>
+    <a class="back" href="https://g3need.github.io/">Back to g3need.github.io</a>
+  </nav>
+
+  <div class="hero">
+    <img class="cover" src="cover.jpg" alt="GENEED - Out of the Dark cover artwork">
+    <div>
+      <p class="kicker">New release</p>
+      <h1>Out of the Dark</h1>
+      <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Loading status...</span></div>
+      <p class="sub">A 158.5-second electronic track by GENEED, written, produced and mastered by Ahmed Geneed. 144 BPM, F minor, built for dark rooms and long drives.</p>
+      <ul class="meta">
+        <li><b>144</b> BPM</li>
+        <li><b>F minor</b> (4A)</li>
+        <li><b>158.5</b> s</li>
+        <li><b>-11.2</b> LUFS integrated</li>
+        <li><b>-1.2</b> dBTP</li>
+      </ul>
+
+      <div class="player" id="playerWrap">
+        <audio id="player" controls preload="none" src="Out_of_the_Dark_v0b_320k_metadata.mp3"></audio>
+        <p class="note" id="playerNote">Release audio appears here the moment the release goes live.</p>
+      </div>
+      <p class="note" style="margin-top:18px">
+        Pre-release listening: private link shared on request.
+        Full upload and distribution strings: upload-copy.md
+      </p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Sound</h3>
+      <p><b>144 BPM</b>, F minor. Analog-style synth lead, 909 drums and an acid line that opens up at 1:56.</p>
+    </div>
+    <div class="card">
+      <h3>Master</h3>
+      <p><b>-11.2 LUFS</b> integrated, <b>-1.2 dBTP</b>, LRA 7.4. Turns down cleanly on every platform without re-levelling.</p>
+    </div>
+    <div class="card">
+      <h3>Release</h3>
+      <p><b>13 February 2027.</b> Worldwide, all stores, one master for every destination.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>GENEED / Ahmed Geneed. Original production.</span>
+    <span id="stamp">Loading status...</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var statusUrl = 'release-status.json';
+  var playerWrap = document.getElementById('playerWrap');
+  var playerNote = document.getElementById('playerNote');
+  var statusText = document.getElementById('statusText');
+  var pill = document.getElementById('statusPill');
+  var stamp = document.getElementById('stamp');
+
+  function show(data){
+    if (data && data.live === true) {
+      pill.classList.add('live');
+      statusText.textContent = 'Live - out now';
+      stamp.textContent = 'Released ' + (data.liveDate || 'today');
+      playerWrap.classList.remove('hidden');
+      playerNote.textContent = 'Stream or download. Master: -11.2 LUFS, -1.2 dBTP.';
+      var p = document.getElementById('player');
+      p.classList.remove('hidden');
+    } else {
+      statusText.textContent = 'Pre-release - 13 February 2027';
+      stamp.textContent = 'Pre-release. Goes live 2027-02-13.';
+      playerWrap.classList.add('hidden');
+      playerNote.textContent = 'Release audio appears here the moment the release goes live.';
+    }
+  }
+
+  fetch(statusUrl).then(function(r){ return r.json(); }).then(show).catch(function(){
+    statusText.textContent = 'Pre-release - 13 February 2027';
+    stamp.textContent = 'Pre-release. Goes live 2027-02-13.';
+  });
+})();
+</script>
+</body>
+</html>
