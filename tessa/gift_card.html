@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Christmas Card</title>
+<style>
+  :root{ --navy:#0b1a2b; --gold:#d9b46a; --gold-dim:#8f7748; --cream:#f3ead8; --muted:#b9c2cf; }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{margin:0; background:var(--navy); color:var(--cream);
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    display:block;
+    -webkit-font-smoothing:antialiased;}
+  .stage{position:relative; width:100%; max-width:520px; margin:0 auto; min-height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); text-align:center;
+        min-height:100dvh;
+    background: radial-gradient(120% 80% at 50% 0%, #16324d 0%, rgba(11,26,43,0) 60%), var(--navy);}
+  .screen{display:none; opacity:0;}
+  .screen.on{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; opacity:1; animation:fade .4s ease;}
+  @keyframes fade{from{opacity:0} to{opacity:1}}
+  h1{font-size:1.45rem; line-height:1.25; margin:0; font-weight:400}
+  h2{font-size:1.15rem; margin:0; font-weight:400; color:var(--gold)}
+  p{margin:0; font-size:1.02rem; line-height:1.55; max-width:34ch}
+  .muted{color:var(--muted); font-size:.95rem}
+  .art{width:auto; max-width:300px; max-height:44vh; height:auto; display:block;
+    border-radius:14px; border:1px solid rgba(217,180,106,.35);}
+  .btn{appearance:none; border:1px solid var(--gold); background:transparent; color:var(--gold);
+    font:inherit; font-size:1rem; padding:13px 24px; border-radius:999px; cursor:pointer;
+    transition:background .2s ease, color .2s ease;}
+  .btn.primary{background:var(--gold); color:var(--navy); border-color:var(--gold)}
+  .btn.primary:hover{background:var(--cream); border-color:var(--cream)}
+  @media (hover:hover){.btn:hover{background:var(--gold); color:var(--navy); outline:none}}
+  .memory{min-height:1.4em; font-size:.95rem; color:var(--gold)}
+  .rule{width:56px; height:1px; background:var(--gold-dim); margin:4px 0}
+  .hint{font-size:.78rem; color:#6b7686}
+  .egg{position:absolute; top:6%; right:4%; width:11%; opacity:.7}
+  .sky circle{cursor:pointer}
+  .sky circle:hover{filter:brightness(1.6)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <section class="screen on" id="s1" aria-label="Opening">
+    <svg viewBox="0 0 320 190" role="img" aria-label="A gold line drawing of a snow-covered cottage under stars" style="width:100%;max-width:320px;height:auto">
+      <g fill="none" stroke="#d9b46a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+        <path d="M78 152v-40l82-32 82 32v40"/>
+        <path d="M64 114l96-48 96 48"/>
+        <path d="M196 84V68H222V97"/>
+        <rect x="118" y="112" width="34" height="28"/>
+        <path d="M135 112v28M118 126h34"/>
+        <path d="M176 152v-34h26v34"/>
+      </g>
+      <path d="M60 158q100-10 200 0" fill="none" stroke="#d9b46a" stroke-width="1.2" opacity=".7"/>
+      <g fill="#d9b46a" opacity=".85">
+        <circle cx="60" cy="40" r="1.6"/><circle cx="100" cy="24" r="1.2"/>
+        <circle cx="150" cy="44" r="1.1"/><circle cx="210" cy="26" r="1.2"/>
+        <circle cx="262" cy="46" r="1"/><circle cx="286" cy="24" r="1.1"/>
+        <circle cx="46" cy="96" r="1"/><circle cx="276" cy="104" r="1"/>
+      </g>
+    </svg>
+    <h1>A small thing for Christmas</h1>
+    <p class="muted">Two chapters, then a few lines. Take your time.</p>
+    <button class="btn primary" id="open">Open the card</button>
+  </section>
+
+  <section class="screen" id="s2" aria-label="Elephants">
+    <img class="art" src="img/neon_4_864x1152.png" alt="Elephants">
+    <h2>Elephants</h2>
+    <p>Elephants remember. Not just the places, but the voices.</p>
+    <button class="btn" id="more1">Tap for a little more</button>
+    <p class="memory" id="mem1"></p>
+    <button class="btn primary" id="next1">Next</button>
+  </section>
+
+  <section class="screen" id="s3" aria-label="Observatory">
+    <svg class="egg" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#d9b46a" opacity=".6">
+        <circle cx="12" cy="62" r="1.1"/><circle cx="24" cy="42" r="1.1"/>
+        <circle cx="36" cy="48" r="1.1"/><circle cx="46" cy="26" r="1.1"/>
+        <circle cx="58" cy="40" r="1.1"/><circle cx="70" cy="32" r="1.1"/>
+        <circle cx="80" cy="54" r="1.1"/><circle cx="58" cy="66" r="1.1"/>
+      </g>
+      <g stroke="#d9b46a" stroke-width=".5" opacity=".6" fill="none">
+        <path d="M12 62 L24 42 L36 48 L46 26 L58 40 L70 32 L80 54 L58 66 Z"/>
+        <path d="M6 74 L94 74"/>
+      </g>
+    </svg>
+    <img class="art" src="img/neon_5_864x1152.png" alt="Observatory">
+    <h2>Same sky</h2>
+    <p>Same sky, different cities. Some things you only notice when you look up together.</p>
+    <button class="btn" id="more2">Tap for a little more</button>
+    <p class="memory" id="mem2"></p>
+    <button class="btn primary" id="next2">Next</button>
+  </section>
+
+  <section class="screen" id="s4" aria-label="Message">
+    <div class="rule"></div>
+    <p style="font-size:1.05rem">Thank you for the last three months, for the long conversations, the jokes that landed, and the times you understood me without me having to explain.</p>
+    <p style="font-size:1.15rem; color:var(--gold)">You are my friend, and I want that to last.</p>
+    <div class="rule"></div>
+    <p class="hint">Merry Christmas</p>
+  </section>
+
+</div>
+<script>
+(function(){
+  var ids = ["s1","s2","s3","s4"];
+  function show(id){
+    ids.forEach(function(s){
+      var el = document.getElementById(s);
+      if (el) el.classList.toggle("on", s === id);
+    });
+    window.scrollTo(0,0);
+  }
+  document.getElementById("open").addEventListener("click", function(){ show("s2"); });
+  document.getElementById("next1").addEventListener("click", function(){ show("s3"); });
+  document.getElementById("next2").addEventListener("click", function(){ show("s4"); });
+
+  var m1 = document.getElementById("mem1");
+  if (!m1) return;
+  document.getElementById("more1").addEventListener("click", function(){
+    if (m1.textContent && m1.textContent.trim()) { m1.textContent = ""; this.textContent = "Tap for a little more"; return; }
+    m1.textContent = "And still, they come back to the same water.";
+    this.textContent = "Show less";
+  });
+
+  var m2 = document.getElementById("mem2");
+  document.getElementById("more2").addEventListener("click", function(){
+    if (m2.textContent && m2.textContent.trim()) { m2.textContent = ""; this.textContent = "Tap for a little more"; return; }
+    m2.textContent = "That is the whole of it, really.";
+    this.textContent = "Show less";
+  });
+
+  })();
+</script>
+</body>
+</html>
